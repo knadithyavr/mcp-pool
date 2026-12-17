@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "daemon": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "host": {
+          "default": "127.0.0.1",
+          "description": "Loopback address to listen on.",
+          "type": "string",
+          "enum": ["127.0.0.1", "::1", "localhost"]
+        },
+        "port": {
+          "default": 47821,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "logLevel": {
+          "default": "info",
+          "type": "string",
+          "enum": ["debug", "info", "warn", "error"]
+        },
+        "sessionTtlHours": {
+          "default": 168,
+          "description": "Forget an HTTP session after this long without requests. Clients re-initialize transparently.",
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "servers": {
+      "default": {},
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "description": "Free text shown in `mcp-pool status`.",
+            "type": "string"
+          },
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Executable to run. Supports ${VAR}, ${VAR:-default} and a leading ~/."
+          },
+          "args": {
+            "default": [],
+            "description": "Arguments. Supports ${VAR} expansion.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "env": {
+            "default": {},
+            "description": "Extra environment variables, merged over the daemon environment. Supports ${VAR} expansion.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "cwd": {
+            "description": "Working directory for the server process. Defaults to the user home.",
+            "type": "string"
+          },
+          "mode": {
+            "default": "shared",
+            "description": "shared: one process serves every session (stateless servers). per-session: each session gets its own process (browsers, REPLs, anything holding state).",
+            "type": "string",
+            "enum": ["shared", "per-session"]
+          },
+          "idleTimeoutSec": {
+            "description": "Stop a process after this many seconds without traffic. 0 = never. Default 600 (shared), 1800 (per-session).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minInstances": {
+            "default": 0,
+            "description": "shared mode: processes kept running even when idle (started with the daemon).",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "maxInstances": {
+            "default": 1,
+            "description": "shared mode: upper bound on processes. Only raise this for servers that keep no state.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "scaleUpAt": {
+            "default": 4,
+            "description": "shared mode: start another process when every running one has at least this many requests in flight.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "startupTimeoutSec": {
+            "default": 60,
+            "description": "How long a process may take to answer `initialize`.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          }
+        },
+        "required": ["command"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false,
+  "title": "mcp-pool configuration"
+}
